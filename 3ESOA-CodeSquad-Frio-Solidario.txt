@@ -1,0 +1,16 @@
+GLOBAL SOLUTION 2026/2 — FIAP — TURMA 3ESOA
+Projeto: Frio Solidário — monitoramento da cadeia de frio em bancos de alimentos
+
+GRUPO: CodeSquad
+
+INTEGRANTES
+- André Luiz
+- Arthur Corrêa
+- Kevin Benevides
+- Roger Viana
+- Yasmin Kimura
+
+VÍDEO PITCH (link público, 2min36s)
+https://www.youtube.com/watch?v=DkYKofjSVjg
+
+Repositório: https://github.com/CodeSquad-FIAP/Frio-Solidario-Global-Solution
