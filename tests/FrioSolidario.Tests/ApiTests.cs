@@ -69,9 +69,10 @@ internal sealed class ApiDeTeste : WebApplicationFactory<global::Program>
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        // Só os repositórios são trocados. A configuração vem do appsettings.json da própria API:
-        // sobrescrever Jwt:Key aqui não funcionaria, porque o Program lê a chave ao registrar o
-        // JwtBearer (antes destes callbacks) e o token sairia assinado com outra chave — 401 em tudo.
+        // Só os repositórios são trocados. Fora isso a configuração é a da própria API: em
+        // Development, sem Jwt__Key, o Program gera uma chave efêmera antes de registrar o
+        // JwtBearer; sobrescrever Jwt:Key aqui (depois deste ponto) assinaria o token com outra
+        // chave e todo request voltaria 401.
         builder.ConfigureServices(servicos =>
         {
             // As listagens devolvem a ultima leitura de cada equipamento: o fake le os Itens daqui.

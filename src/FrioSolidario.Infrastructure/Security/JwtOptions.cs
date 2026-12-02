@@ -1,8 +1,8 @@
 namespace FrioSolidario.Infrastructure.Security;
 
 /// <summary>
-/// Configuracao do token (<c>Jwt</c> no appsettings). A chave fica em appsettings para o projeto
-/// rodar na apresentacao e pode ser trocada sem tocar em codigo pela variavel Jwt__Key.
+/// Configuracao do token (<c>Jwt</c> no appsettings). A chave nao e versionada: vem de
+/// <c>Jwt__Key</c> e, em Development sem chave, a API gera uma efemera em memoria.
 /// </summary>
 public sealed class JwtOptions
 {

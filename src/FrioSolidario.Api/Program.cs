@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json.Serialization;
@@ -61,17 +62,34 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
-builder.Services.AddApplication();
-builder.Services.AddInfrastructure(builder.Configuration);
+// JWT do app. A chave NUNCA fica versionada: vem de Jwt__Key (variavel de ambiente). Em
+// Development, sem chave configurada, uma chave efemera e gerada para o projeto rodar direto;
+// fora de Development a ausencia e erro fatal, para nenhuma implantacao assinar token com chave
+// que qualquer leitor do repositorio conhece. A chave entra na configuracao ANTES do
+// AddInfrastructure, que e quem faz o bind de JwtOptions para o ITokenService.
+var chaveJwt = builder.Configuration["Jwt:Key"];
 
-// JWT do app. A chave vem do appsettings e pode ser trocada sem tocar em codigo por Jwt__Key.
-var jwt = builder.Configuration.GetSection(JwtOptions.Secao).Get<JwtOptions>()
-    ?? throw new InvalidOperationException("Configure a secao Jwt no appsettings.json.");
+if (string.IsNullOrWhiteSpace(chaveJwt))
+{
+    if (!builder.Environment.IsDevelopment())
+    {
+        throw new InvalidOperationException(
+            "Defina Jwt__Key (>= 32 caracteres) fora de Development: a chave nao e versionada.");
+    }
 
-if (string.IsNullOrWhiteSpace(jwt.Key) || jwt.Key.Length < 32)
+    chaveJwt = Convert.ToBase64String(RandomNumberGenerator.GetBytes(48));
+    builder.Configuration["Jwt:Key"] = chaveJwt;
+}
+
+if (chaveJwt.Length < 32)
 {
     throw new InvalidOperationException("Jwt:Key precisa ter pelo menos 32 caracteres (HMAC-SHA256).");
 }
+
+builder.Services.AddApplication();
+builder.Services.AddInfrastructure(builder.Configuration);
+
+var jwt = builder.Configuration.GetSection(JwtOptions.Secao).Get<JwtOptions>() ?? new JwtOptions();
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

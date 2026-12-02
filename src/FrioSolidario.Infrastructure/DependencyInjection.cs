@@ -22,6 +22,16 @@ public static class DependencyInjection
                 "Configure ConnectionStrings:FrioSolidario no appsettings.json " +
                 "ou a variavel de ambiente ConnectionStrings__FrioSolidario.");
 
+        // A senha do banco nao fica no repositorio: DB_PASSWORD entra na connection string em
+        // tempo de execucao. Sem ela o Npgsql recebe a string sem senha e falha com erro claro.
+        var senhaBanco = Environment.GetEnvironmentVariable("DB_PASSWORD");
+
+        if (!string.IsNullOrWhiteSpace(senhaBanco) &&
+            !connectionString.Contains("Password=", StringComparison.OrdinalIgnoreCase))
+        {
+            connectionString = $"{connectionString};Password={senhaBanco}";
+        }
+
         services.AddDbContext<FrioSolidarioDbContext>(options => options.UseNpgsql(connectionString));
         services.AddScoped<IHealthRepository, HealthRepository>();
         services.AddScoped<IInstituicaoRepository, InstituicaoRepository>();

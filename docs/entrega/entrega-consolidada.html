@@ -409,7 +409,7 @@ grupo, e a IA entrou como apoio em partes do código, na revisão de texto e na 
 
 <h2>13. Como rodar</h2>
 <pre># 1. banco
-docker run -d --name frio-pg -p 5432:5432 -e POSTGRES_PASSWORD="$DB_PASSWORD" \
+docker run -d --name frio-pg -p 5432:5432 -e POSTGRES_PASSWORD="&#36;DB_PASSWORD" \
   -e POSTGRES_DB=frio_solidario postgres:17
 docker cp db frio-pg:/sql
 docker exec frio-pg psql -U postgres -d frio_solidario -v ON_ERROR_STOP=1 -f /sql/schema.sql

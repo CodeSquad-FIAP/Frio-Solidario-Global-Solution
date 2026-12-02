@@ -38,6 +38,8 @@ está aqui chega ao app mostrando a leitura e o alerta.
 
 ```bash
 # 1. banco (PostgreSQL 17 em container) — detalhes em "Como carregar o banco"
+# Senha local do banco: defina a sua (nao fica versionada).
+export DB_PASSWORD="escolha-uma-senha-local"
 docker run -d --name frio-pg -p 5432:5432 -e POSTGRES_PASSWORD="$DB_PASSWORD" \
   -e POSTGRES_DB=frio_solidario postgres:17
 docker cp db frio-pg:/sql
@@ -153,8 +155,10 @@ Swagger, use **Authorize** e cole apenas o token. O token vale 8 horas e carrega
 (`ADMIN`/`VOLUNTARIO`) e instituição; a API usa a instituição do token para recusar (403)
 equipamento, leitura, alerta ou relatório de outra instituição.
 
-A chave do token fica em `Jwt:Key` no `appsettings.json` (valor de desenvolvimento) e pode ser
-trocada sem editar arquivo:
+A chave do token **não** é versionada: vem da variável `Jwt__Key`. Em `Development`, sem ela, a
+API gera uma chave efêmera em memória (os tokens caem a cada reinício do processo); fora de
+`Development`, a ausência da chave é erro fatal na inicialização — nenhuma implantação assina
+token com um segredo que qualquer leitor do repositório conhece:
 
 ```bash
 export Jwt__Key="uma-chave-de-pelo-menos-32-caracteres"
@@ -557,7 +561,7 @@ Nenhuma senha, token ou credencial de instituição real foi usada; os dados do 
 | Sensor MQTT publicando ao vivo | ponte da API pronta e medida (~1 s) + `simulacao/sensor.py` pronto com 5 cenários e validado contra o contrato (`simulacao/teste_contrato.py`); a demo ao vivo usa sensores simulados via software em vez de ESP32 físico | Roger |
 | Testes automatizados (xUnit) abrangentes | os casos 5, 6 e o 401 do caso 7 rodam sem banco (regra, serviço e API via TestServer); login com BCrypt, perfis, CRUD restante e relatório seguem verificados por chamada real, com evidência em `docs/` | Arthur |
 | HTTPS | a demo roda em HTTP na rede local (`:5199`); em produção a API ficaria atrás de TLS | grupo |
-| Chave do JWT | o `appsettings.json` traz uma chave de desenvolvimento; fora da demo, defina `Jwt__Key` | grupo |
+| Chave do JWT | não é versionada; defina `Jwt__Key` (>= 32 caracteres) para tokens estáveis entre reinícios | grupo |
 | Administrador do sistema | não há papel acima de `ADMIN`: qualquer `ADMIN` pode cadastrar instituição nova (alterar e remover, só a própria) | grupo |
 
 Melhor a banca ler isso aqui do que descobrir na apresentação — o edital desconta o que não roda.
@@ -605,6 +609,8 @@ testada). O `docker cp` funciona igual no Windows, no macOS e no Linux — um bi
 Git Bash do Windows, porque o caminho sai no formato `/d/pasta` e o Docker o interpreta como caminho relativo:
 
 ```bash
+# Senha local do banco: defina a sua (nao fica versionada).
+export DB_PASSWORD="escolha-uma-senha-local"
 docker run -d --name frio-pg -p 5432:5432 -e POSTGRES_PASSWORD="$DB_PASSWORD" \
   -e POSTGRES_DB=frio_solidario postgres:17
 docker cp db frio-pg:/sql
