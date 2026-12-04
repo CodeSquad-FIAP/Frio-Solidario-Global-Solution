@@ -31,7 +31,7 @@ Authorization: (nenhum)
 
 {
   "email": "mariana.costa@caminhosdobem.example",
-  "senha": "Frio@2026"
+  "senha": "<SENHA_DEMO>"
 }
 ```
 ```http
@@ -95,7 +95,7 @@ Authorization: (nenhum)
 
 {
   "email": "ninguem@x.example",
-  "senha": "Frio@2026"
+  "senha": "<SENHA_DEMO>"
 }
 ```
 ```http
@@ -126,7 +126,7 @@ Authorization: (nenhum)
 
 {
   "email": "nao-e-email",
-  "senha": "Frio@2026"
+  "senha": "<SENHA_DEMO>"
 }
 ```
 ```http
@@ -159,7 +159,7 @@ Authorization: (nenhum)
 
 {
   "email": "ana.rocha@caminhosdobem.example",
-  "senha": "Frio@2026"
+  "senha": "<SENHA_DEMO>"
 }
 ```
 ```http
@@ -186,7 +186,7 @@ Authorization: (nenhum)
 
 {
   "email": "bruna.oliveira@bairrosolidario.example",
-  "senha": "Frio@2026"
+  "senha": "<SENHA_DEMO>"
 }
 ```
 ```http

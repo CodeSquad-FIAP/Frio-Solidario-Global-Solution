@@ -40,7 +40,7 @@ class AuthRepositoryTest {
             ),
         )
 
-        val resultado = repositorio.entrar("mariana.costa@caminhosdobem.example", "Frio@2026")
+        val resultado = repositorio.entrar("mariana.costa@caminhosdobem.example", "senha-de-teste")
 
         val esperada = Sessao(
             token = "abc.def.ghi",
@@ -56,7 +56,7 @@ class AuthRepositoryTest {
         val pedido = servidor.takeRequest()
         assertEquals("/api/auth/login", pedido.path)
         assertEquals(
-            """{"email":"mariana.costa@caminhosdobem.example","senha":"Frio@2026"}""",
+            """{"email":"mariana.costa@caminhosdobem.example","senha":"senha-de-teste"}""",
             pedido.body.readUtf8(),
         )
         assertNull("login não manda token", pedido.getHeader("Authorization"))
@@ -77,7 +77,7 @@ class AuthRepositoryTest {
     fun `api desligada vira sem conexao`() = runTest {
         servidor.shutdown()
 
-        val resultado = repositorio.entrar("mariana.costa@caminhosdobem.example", "Frio@2026")
+        val resultado = repositorio.entrar("mariana.costa@caminhosdobem.example", "senha-de-teste")
 
         assertEquals(Resultado.Falha(ErroApp.SemConexao), resultado)
     }
@@ -86,7 +86,7 @@ class AuthRepositoryTest {
     fun `muitas tentativas vira 429`() = runTest {
         servidor.enqueue(json("""{"status":429}""", 429))
 
-        assertEquals(Resultado.Falha(ErroApp.MuitasTentativas), repositorio.entrar("a@b.co", "Frio@2026"))
+        assertEquals(Resultado.Falha(ErroApp.MuitasTentativas), repositorio.entrar("a@b.co", "senha-de-teste"))
     }
 
     @Test

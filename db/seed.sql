@@ -32,32 +32,32 @@ INSERT INTO usuario
 VALUES
 (1, 'Mariana Costa',
  'mariana.costa@caminhosdobem.example',
- '$2a$10$uN9Au9Z/.N2nZ5dK46yjcuFF4Q7cQ.syE7akEKM.WGjgbwhgYl4Tq',
+ '$2a$10$xs5giILPra3UJ1JEzNXAnOBzXoM.p/vvrNDqnJks84TkCFXkNR7lC',
  'ADMIN', 1),
 
 (2, 'Ana Rocha',
  'ana.rocha@caminhosdobem.example',
- '$2a$10$dwy4XginHJb/kvfwb9ODZ.bAlKnRbhH0Px1.ccFn/UJeCv8xqwa92',
+ '$2a$10$XOnakMHP.STJTC3nStnNIOK3uJxic48bEw3S4x7AoVHdnZlhO2S3C',
  'VOLUNTARIO', 1),
 
 (3, 'Rafael Nunes',
  'rafael.nunes@bairrosolidario.example',
- '$2a$10$AbGF5gV5h0SmBnCg5DmRfO2gJ5zMOFXckoYmNsphSP8IkgYdi67Q6',
+ '$2a$10$TAO3v8Tb1xthZ3TFW3MOPuK/EQBeWq.PoeMfp1yo/bqf/2tixD5JS',
  'ADMIN', 2),
 
 (4, 'Bruna Oliveira',
  'bruna.oliveira@bairrosolidario.example',
- '$2a$10$5dIpsqDWT67pkbWH78eXWee7NzHckvk8GomMNbQq7fjxhlwsuiN/m',
+ '$2a$10$ukCjW0vQU3Rh/YIDBMXKgO3VEdw05TqkDW.Q8lbNo6fOyvKU.Ca9u',
  'VOLUNTARIO', 2),
 
 (5, 'Carla Mendes',
  'carla.mendes@saborepartilha.example',
- '$2a$10$Jjs1gpnG1aCxue12uCRYnOrudH9SK.SSR21M8X4KYZE3zN5OdLVPq',
+ '$2a$10$sC.p76cGr1/YkUyKrHgeWukht9czXc6lRUWDHTczmS.pBpJi0DZ4i',
  'ADMIN', 3),
 
 (6, 'Pedro Lima',
  'pedro.lima@saborepartilha.example',
- '$2a$10$4Zo5eCppv.d8X8CT8OLOnu7oLslc982aZAZP0aFXcAgUz0TLWzMKm',
+ '$2a$10$swY4doy0NpRb3rm9dGBYNu3pQjRw5O9fuwJ5UZzkcUSmowy/SMisG',
  'VOLUNTARIO', 3);
 
 

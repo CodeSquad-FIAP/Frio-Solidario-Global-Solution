@@ -45,7 +45,7 @@ class LoginViewModelTest {
         assertEquals(false, viewModel.estado.value.enviando)
     }
 
-    private fun preencher(senha: String = "Frio@2026") {
+    private fun preencher(senha: String = "senha-de-teste") {
         viewModel.mudarEmail("mariana.costa@caminhosdobem.example")
         viewModel.mudarSenha(senha)
     }
@@ -88,7 +88,7 @@ class LoginViewModelTest {
         assertEquals(ErroApp.CredenciaisInvalidas, viewModel.estado.value.erro)
         assertEquals("errada1", viewModel.estado.value.senha)
 
-        viewModel.mudarSenha("Frio@2026")
+        viewModel.mudarSenha("senha-de-teste")
         assertNull("digitar de novo limpa o erro", viewModel.estado.value.erro)
     }
 
@@ -101,6 +101,6 @@ class LoginViewModelTest {
         esperarResposta()
 
         assertEquals(ErroApp.SemConexao, viewModel.estado.value.erro)
-        assertEquals("Frio@2026", viewModel.estado.value.senha)
+        assertEquals("senha-de-teste", viewModel.estado.value.senha)
     }
 }

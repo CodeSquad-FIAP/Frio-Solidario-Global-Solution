@@ -78,7 +78,7 @@ recarregado, e termina nos mesmos estados do plano.
 | Cliente | Executor em Python (`urllib`), com os passos do plano e a conferência automática de cada resultado; consultas ao banco por `psql`. Os prints do Swagger usam `puppeteer-core` com o Microsoft Edge; os do terminal são capturas da tela do app |
 | Usuários | `mariana.costa` (ADMIN, instituição 1), `ana.rocha` (VOLUNTARIO, instituição 1), `bruna.oliveira` (VOLUNTARIO, instituição 2) |
 
-A senha usada é a demonstrativa do seed (`Frio@2026`, documentada no README). Os tokens de acesso
+A senha usada é a demonstrativa do seed (`<SENHA_DEMO>`, documentada no README). Os tokens de acesso
 **não** aparecem nas evidências: cada arquivo mostra só o tamanho e o que o token declara (papel,
 instituição, validade).
 

@@ -10,12 +10,12 @@ class LoginValidacaoTest {
     fun `campo vazio pede e-mail e senha`() {
         assertEquals("Informe o e-mail e a senha.", validarLogin("", ""))
         assertEquals("Informe o e-mail e a senha.", validarLogin("ana@x.example", "  "))
-        assertEquals("Informe o e-mail e a senha.", validarLogin("   ", "Frio@2026"))
+        assertEquals("Informe o e-mail e a senha.", validarLogin("   ", "senha-de-teste"))
     }
 
     @Test
     fun `e-mail sem arroba e invalido`() {
-        assertEquals("E-mail inválido.", validarLogin("ana.x.example", "Frio@2026"))
+        assertEquals("E-mail inválido.", validarLogin("ana.x.example", "senha-de-teste"))
     }
 
     @Test
@@ -25,6 +25,6 @@ class LoginValidacaoTest {
 
     @Test
     fun `dados validos passam`() {
-        assertNull(validarLogin("ana.rocha@caminhosdobem.example", "Frio@2026"))
+        assertNull(validarLogin("ana.rocha@caminhosdobem.example", "senha-de-teste"))
     }
 }

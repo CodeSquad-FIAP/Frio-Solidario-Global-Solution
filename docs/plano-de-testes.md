@@ -42,7 +42,7 @@ Use o Swagger ou escreva o acento escapado (`proteínas`).
 
 ### Dados de teste (do seed)
 
-Senha de todos os usuários: **`Frio@2026`** (demonstrativa, documentada no README).
+Senha de todos os usuários: **`<SENHA_DEMO>`** (demonstrativa, documentada no README).
 
 | Usuário | Papel | Instituição |
 |---|---|---|
@@ -97,9 +97,9 @@ em `execucao-dos-testes.md`.
 | # | Passo | Resultado esperado |
 |---|---|---|
 | 1 | No banco: `SELECT email, left(senha_hash,7), length(senha_hash) FROM usuario;` | 6 linhas, todas com prefixo `$2a$10$` e tamanho 60. Nenhuma senha em texto puro |
-| 2 | `POST /api/auth/login` com `mariana.costa@caminhosdobem.example` e `Frio@2026` | **200**. Corpo com `token`, `expiraEm` (cerca de 8 h à frente), `nome` "Mariana Costa", `papel` "ADMIN", `instituicaoId` 1, `instituicao` "Banco de Alimentos Caminhos do Bem" |
+| 2 | `POST /api/auth/login` com `mariana.costa@caminhosdobem.example` e `<SENHA_DEMO>` | **200**. Corpo com `token`, `expiraEm` (cerca de 8 h à frente), `nome` "Mariana Costa", `papel` "ADMIN", `instituicaoId` 1, `instituicao` "Banco de Alimentos Caminhos do Bem" |
 | 3 | Mesmo e-mail com senha `errada123` | **401**, `ProblemDetails` com `detail` "E-mail ou senha invalidos." |
-| 4 | E-mail inexistente (`ninguem@x.example`) com `Frio@2026` | **401** com **o mesmo** `detail` do passo 3 (a API não revela quais e-mails existem) |
+| 4 | E-mail inexistente (`ninguem@x.example`) com `<SENHA_DEMO>` | **401** com **o mesmo** `detail` do passo 3 (a API não revela quais e-mails existem) |
 | 5 | E-mail em formato inválido (`nao-e-email`) | **400** de validação, sem consultar a senha |
 
 **Evidência:** resultado do passo 1 no `psql`; resposta dos passos 2 a 5 (Swagger ou `curl`), com o
