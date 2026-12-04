@@ -130,7 +130,7 @@ Onde está cada documento, para quem for conferir a entrega:
 ## Login (demo)
 
 `POST /api/auth/login` devolve o token que as rotas protegidas exigem. Usuários da carga inicial
-(`db/seed.sql`), todos com a senha demonstrativa **`Frio@2026`**:
+(`db/seed.sql`), todos com a senha demonstrativa **`$SENHA_DEMO`**:
 
 | E-mail | Papel | Instituição |
 |---|---|---|
@@ -144,9 +144,13 @@ Onde está cada documento, para quem for conferir a entrega:
 ```bash
 curl -s -X POST http://localhost:5199/api/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"mariana.costa@caminhosdobem.example","senha":"Frio@2026"}'
+  -d '{"email":"mariana.costa@caminhosdobem.example","senha":"$SENHA_DEMO"}'
 ```
 
+
+> Para testar com uma senha nova, defina SENHA_DEMO no ambiente e gere um novo hash BCrypt
+> (work factor 10, via `IPasswordHasher.Gerar`) para atualizar o `db/seed.sql` — o hash do
+> seed corresponde à senha demo antiga, que continua no histórico do git e deve ser rotacionado.
 A senha nunca é gravada em texto puro: o `senha_hash` do seed é BCrypt (work factor 10), o login
 confere a senha contra ele e `IPasswordHasher.Gerar` produz hashes novos com o mesmo custo.
 E-mail inexistente e senha errada devolvem o mesmo 401 com a mesma mensagem, para não revelar
@@ -308,7 +312,7 @@ O sensor publica exatamente como o app, com o mesmo token:
 # 1. token (vale 8 horas; guarde e renove)
 curl -s -X POST http://localhost:5199/api/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"rafael.nunes@bairrosolidario.example","senha":"Frio@2026"}'
+  -d '{"email":"rafael.nunes@bairrosolidario.example","senha":"$SENHA_DEMO"}'
 
 # 2. leitura (201 se gravou)
 curl -s -X POST http://localhost:5199/api/leituras \
@@ -428,7 +432,7 @@ python3 simulacao/sensor.py --cenario porta-40s --rapido --conferir-api         
 # 5. conferir manualmente via curl (autenticado na instituição 2, dona do equip. 4)
 TOKEN=$(curl -s -X POST http://localhost:5199/api/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"rafael.nunes@bairrosolidario.example","senha":"Frio@2026"}' \
+  -d '{"email":"rafael.nunes@bairrosolidario.example","senha":"$SENHA_DEMO"}' \
   | python3 -c "import sys,json; print(json.load(sys.stdin)['token'])")
 curl -s "http://localhost:5199/api/alertas?status=ABERTO&equipamentoId=4" -H "Authorization: Bearer $TOKEN"
 curl -s "http://localhost:5199/api/equipamentos/4/leituras?periodo=24h" -H "Authorization: Bearer $TOKEN"
