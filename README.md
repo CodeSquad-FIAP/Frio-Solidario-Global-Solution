@@ -130,7 +130,7 @@ Onde está cada documento, para quem for conferir a entrega:
 ## Login (demo)
 
 `POST /api/auth/login` devolve o token que as rotas protegidas exigem. Usuários da carga inicial
-(`db/seed.sql`), todos com a senha demonstrativa **`$SENHA_DEMO`**:
+(`db/seed.sql`), todos com a senha demonstrativa definida pela variável de ambiente SENHA_DEMO (nunca versionada):
 
 | E-mail | Papel | Instituição |
 |---|---|---|
@@ -142,9 +142,11 @@ Onde está cada documento, para quem for conferir a entrega:
 | pedro.lima@saborepartilha.example | VOLUNTARIO | 3 |
 
 ```bash
+# Defina SENHA_DEMO no ambiente antes de rodar (nunca versione o valor).
+# export SENHA_DEMO=<sua senha demo local>
 curl -s -X POST http://localhost:5199/api/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"mariana.costa@caminhosdobem.example","senha":"$SENHA_DEMO"}'
+-d "{\"email\":\"mariana.costa@caminhosdobem.example\",\"senha\":\"$SENHA_DEMO\"}"
 ```
 
 
