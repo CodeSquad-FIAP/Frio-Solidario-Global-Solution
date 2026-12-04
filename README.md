@@ -164,6 +164,63 @@ token com um segredo que qualquer leitor do repositório conhece:
 export Jwt__Key="uma-chave-de-pelo-menos-32-caracteres"
 ```
 
+### Trocar a senha demo (gerar novos hashes)
+
+> Depende do PR de segurança #2 (branch `fix/seguranca-linkedin`): é ele quem tira a senha
+> demo publicada desta seção e faz `simulacao/sensor.py` ler `SENHA_DEMO` do ambiente.
+> Este PR não duplica essa correção — só documenta o passo seguinte.
+
+1. **Defina a senha demo local** (nunca versione o valor) e use a mesma senha no login
+   (`POST /api/auth/login`), no sensor (`--conferir-api`) e no seed — os hashes do
+   `db/seed.sql` têm de corresponder a ela:
+
+   ```bash
+   export SENHA_DEMO="<sua-senha-demo-local>"
+   ```
+
+2. **Gere um hash BCrypt novo para cada um dos 6 usuários do seed** (cada chamada usa um
+   sal novo, por isso os 6 hashes são diferentes mesmo com a mesma senha). Método verificado
+   no código: `IPasswordHasher.Gerar`
+   (`src/FrioSolidario.Application/Security/IPasswordHasher.cs`), implementado por
+   `BcryptPasswordHasher`
+   (`src/FrioSolidario.Infrastructure/Security/BcryptPasswordHasher.cs`,
+   `BCrypt.Net.BCrypt.HashPassword(senha, 10)` — work factor 10). A senha não pode ser
+   vazia e tem no máximo 72 bytes em UTF-8 (o método recusa com 400).
+
+   > ⚠️ **Pendente de confirmação da equipe:** não há um comando pronto no repositório
+   > para gerar o hash. Roteiro (não executado aqui): em um projeto console temporário
+   > que referencia `FrioSolidario.Infrastructure`, chamar:
+   >
+   > ```csharp
+   > var hash = new BcryptPasswordHasher().Gerar(Environment.GetEnvironmentVariable("SENHA_DEMO")!);
+   > Console.WriteLine(hash);
+   > ```
+   >
+   > e repetir para os 6 usuários — ou a equipe pode criar um utilitário de linha de
+   > comando no repositório.
+
+3. **Substitua os 6 valores de `senha_hash` em `db/seed.sql`** pelos hashes novos (só os
+   hashes — não escreva a senha em texto puro no arquivo).
+4. **Recarregue o seed** (banco do zero, como em "Como carregar o banco"):
+
+   ```bash
+   docker rm -f frio-pg
+   # refaça o passo 1 do Quickstart (schema.sql e depois seed.sql)
+   ```
+
+   Com PostgreSQL local: `psql -U postgres -d frio_solidario -v ON_ERROR_STOP=1 -f db/schema.sql`
+   e depois `-f db/seed.sql`.
+5. **Teste o login com a senha nova:**
+
+   ```bash
+   curl -s -X POST http://localhost:5199/api/auth/login \
+     -H "Content-Type: application/json" \
+     -d "{\"email\":\"mariana.costa@caminhosdobem.example\",\"senha\":\"$SENHA_DEMO\"}"
+   ```
+
+   Sem trocar os hashes, trocar só `SENHA_DEMO` quebra o login (401): o hash do seed
+   continua correspondendo à senha antiga.
+
 ## Regra de alerta
 
 A regra vive em `Application/Services/RegraDeAlerta.cs`, sem banco e sem HTTP, e roda em toda leitura
