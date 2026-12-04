@@ -23,6 +23,7 @@ tests/
 └── FrioSolidario.Tests/           # testes xUnit: regra pura, serviço e API via TestServer (sem banco)
 mobile/                            # app Android (Kotlin + Jetpack Compose), projeto Gradle à parte (Kevin)
 db/                                # schema.sql, seed.sql e consultas.sql (André)
+tools/                             # GerarHashSenha: gera os hashes BCrypt da senha demo (lê SENHA_DEMO do ambiente)
 simulacao/                         # sensor.py e teste_contrato.py — scripts do sensor (Roger)
 docs/                              # evidências, DER, plano de testes e entrega consolidada
 ```
@@ -130,7 +131,7 @@ Onde está cada documento, para quem for conferir a entrega:
 ## Login (demo)
 
 `POST /api/auth/login` devolve o token que as rotas protegidas exigem. Usuários da carga inicial
-(`db/seed.sql`), todos com a senha demonstrativa **`Frio@2026`**:
+(`db/seed.sql`), todos com a senha demonstrativa definida pela variável de ambiente SENHA_DEMO (nunca versionada):
 
 | E-mail | Papel | Instituição |
 |---|---|---|
@@ -142,11 +143,19 @@ Onde está cada documento, para quem for conferir a entrega:
 | pedro.lima@saborepartilha.example | VOLUNTARIO | 3 |
 
 ```bash
+# Defina SENHA_DEMO no ambiente antes de rodar (nunca versione o valor).
+# export SENHA_DEMO=<sua senha demo local>
 curl -s -X POST http://localhost:5199/api/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"mariana.costa@caminhosdobem.example","senha":"Frio@2026"}'
+-d "{\"email\":\"mariana.costa@caminhosdobem.example\",\"senha\":\"$SENHA_DEMO\"}"
 ```
 
+
+> Para testar com uma senha nova, defina SENHA_DEMO no ambiente e rode
+> `bash tools/gerar-hashes-senha-demo.sh` (gera os 6 hashes BCrypt, work factor 10, via
+> `IPasswordHasher.Gerar`) — ver "Trocar a senha demo (gerar novos hashes)" abaixo. O hash
+> do seed corresponde à senha demo antiga, que continua no histórico do git e deve ser
+> rotacionado.
 A senha nunca é gravada em texto puro: o `senha_hash` do seed é BCrypt (work factor 10), o login
 confere a senha contra ele e `IPasswordHasher.Gerar` produz hashes novos com o mesmo custo.
 E-mail inexistente e senha errada devolvem o mesmo 401 com a mesma mensagem, para não revelar
@@ -163,6 +172,66 @@ token com um segredo que qualquer leitor do repositório conhece:
 ```bash
 export Jwt__Key="uma-chave-de-pelo-menos-32-caracteres"
 ```
+
+### Trocar a senha demo (gerar novos hashes)
+
+> Esta branch já inclui a correção do PR de segurança #2 (senha demo fora da
+> documentação e do sensor, lida de `SENHA_DEMO`) — o passo abaixo é o que falta
+> para a senha nova valer de fato no login.
+
+1. **Defina a senha demo local** (nunca versione o valor) e use a mesma senha no login
+   (`POST /api/auth/login`), no sensor (`--conferir-api`) e no seed — os hashes do
+   `db/seed.sql` têm de corresponder a ela:
+
+   ```bash
+   export SENHA_DEMO="<sua-senha-demo-local>"
+   ```
+
+2. **Gere um hash BCrypt novo para cada um dos 6 usuários do seed** (cada chamada usa um
+   sal novo, por isso os 6 hashes são diferentes mesmo com a mesma senha). Comando pronto
+   no repositório — lê a senha de `SENHA_DEMO`, nunca a imprime e confere cada hash
+   gerado antes de mostrar:
+
+   ```bash
+   bash tools/gerar-hashes-senha-demo.sh
+   # ou: dotnet run --project tools/GerarHashSenha
+   ```
+
+   A ferramenta (`tools/GerarHashSenha/Program.cs`) usa o mesmo método do login,
+   `IPasswordHasher.Gerar`
+   (`src/FrioSolidario.Application/Security/IPasswordHasher.cs`), implementado por
+   `BcryptPasswordHasher`
+   (`src/FrioSolidario.Infrastructure/Security/BcryptPasswordHasher.cs`,
+   `BCrypt.Net.BCrypt.HashPassword(senha, 10)` — work factor 10). A senha não pode ser
+   vazia e tem no máximo 72 bytes em UTF-8 (a ferramenta recusa com erro e não gera
+   hash). A saída traz, para cada usuário do seed, um `UPDATE usuario SET senha_hash = ...`
+   pronto para aplicar, e termina com `Verificação: 6/6 hashes conferem...` — se algum
+   hash não conferir, a ferramenta avisa e sai com erro; não use a saída nesse caso.
+
+3. **Substitua os 6 valores de `senha_hash` em `db/seed.sql`** pelos hashes novos (só os
+   hashes — não escreva a senha em texto puro no arquivo). Atalho para um banco já
+   carregado: copie a saída da ferramenta e rode os 6 `UPDATE`s no `psql` — vale sem
+   recarregar o seed, mas só o `seed.sql` atualizado deixa a senha nova valendo para
+   quem subir o banco do zero.
+4. **Recarregue o seed** (banco do zero, como em "Como carregar o banco"):
+
+   ```bash
+   docker rm -f frio-pg
+   # refaça o passo 1 do Quickstart (schema.sql e depois seed.sql)
+   ```
+
+   Com PostgreSQL local: `psql -U postgres -d frio_solidario -v ON_ERROR_STOP=1 -f db/schema.sql`
+   e depois `-f db/seed.sql`.
+5. **Teste o login com a senha nova:**
+
+   ```bash
+   curl -s -X POST http://localhost:5199/api/auth/login \
+     -H "Content-Type: application/json" \
+     -d "{\"email\":\"mariana.costa@caminhosdobem.example\",\"senha\":\"$SENHA_DEMO\"}"
+   ```
+
+   Sem trocar os hashes, trocar só `SENHA_DEMO` quebra o login (401): o hash do seed
+   continua correspondendo à senha antiga.
 
 ## Regra de alerta
 
@@ -308,7 +377,7 @@ O sensor publica exatamente como o app, com o mesmo token:
 # 1. token (vale 8 horas; guarde e renove)
 curl -s -X POST http://localhost:5199/api/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"rafael.nunes@bairrosolidario.example","senha":"Frio@2026"}'
+  -d '{"email":"rafael.nunes@bairrosolidario.example","senha":"$SENHA_DEMO"}'
 
 # 2. leitura (201 se gravou)
 curl -s -X POST http://localhost:5199/api/leituras \
@@ -428,7 +497,7 @@ python3 simulacao/sensor.py --cenario porta-40s --rapido --conferir-api         
 # 5. conferir manualmente via curl (autenticado na instituição 2, dona do equip. 4)
 TOKEN=$(curl -s -X POST http://localhost:5199/api/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"rafael.nunes@bairrosolidario.example","senha":"Frio@2026"}' \
+  -d '{"email":"rafael.nunes@bairrosolidario.example","senha":"$SENHA_DEMO"}' \
   | python3 -c "import sys,json; print(json.load(sys.stdin)['token'])")
 curl -s "http://localhost:5199/api/alertas?status=ABERTO&equipamentoId=4" -H "Authorization: Bearer $TOKEN"
 curl -s "http://localhost:5199/api/equipamentos/4/leituras?periodo=24h" -H "Authorization: Bearer $TOKEN"
