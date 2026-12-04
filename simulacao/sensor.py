@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import random
 import sys
 import time
@@ -44,7 +45,7 @@ from typing import Any
 # Catalogo fiel ao db/seed.sql (6 equipamentos, 3 instituicoes, credenciais demo)
 # ---------------------------------------------------------------------------
 
-SENHA_DEMO = "Frio@2026"
+SENHA_DEMO = os.environ.get("SENHA_DEMO", "")  # defina no ambiente; nunca versione senhas
 
 EQUIPAMENTOS_SEED: dict[int, dict[str, Any]] = {
     1: {
@@ -267,6 +268,8 @@ class ClienteApiDemo:
         self.token: str | None = None
 
     def autenticar(self) -> str:
+        if not self.senha:
+            raise ValueError("SENHA_DEMO não definida: exporte SENHA_DEMO no ambiente antes de rodar o sensor.")
         corpo = json.dumps({"email": self.email, "senha": self.senha}).encode("utf-8")
         req = urllib.request.Request(
             f"{self.base_url}/api/auth/login",
@@ -349,7 +352,7 @@ def _imprimir_resumo(
     print(
         f'  TOKEN=$(curl -s -X POST {api_url}/api/auth/login '
         f'-H "Content-Type: application/json" '
-        f'-d \'{{"email":"{email}","senha":"{SENHA_DEMO}"}}\' '
+        f'-d \'{{"email":"{email}","senha":"$SENHA_DEMO"}}\' '
         f"| python3 -c \"import sys,json; print(json.load(sys.stdin)['token'])\")"
     )
     print(
