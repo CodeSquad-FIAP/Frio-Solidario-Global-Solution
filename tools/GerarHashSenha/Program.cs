@@ -16,6 +16,7 @@
 // a ferramenta avisa e sai com erro em vez de entregar um hash inválido.
 
 using FrioSolidario.Application.Common;
+using FrioSolidario.Application.Security;
 using FrioSolidario.Infrastructure.Security;
 
 var senha = Environment.GetEnvironmentVariable("SENHA_DEMO");
